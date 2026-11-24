@@ -55,13 +55,24 @@ def handle_post(handler, parsed, payload):
 
     # 2. Requete de debloquage de temps d'ecran
     if parsed.path == "/api/request_time":
-        mins = int(payload.get("minutes", 15))
-        reason = payload.get("reason", "").strip()
-        if len(reason) < 10:
+        raw_minutes = payload.get("minutes", 15)
+        raw_reason = payload.get("reason", "")
+        reason = raw_reason.strip() if isinstance(raw_reason, str) else ""
+        try:
+            mins = int(str(raw_minutes).strip())
+        except ValueError:
+            mins = 0
+
+        error = None
+        if not 5 <= mins <= 60:
+            error = "Saisissez un nombre entier entre 5 et 60 minutes."
+        elif len(reason) < 10:
+            error = "La justification doit contenir au moins 10 caractères."
+        if error:
             handler.send_response(400)
             handler.send_header("Content-Type", "application/json")
             handler.end_headers()
-            handler.wfile.write(json.dumps({"error": "Justification trop courte (min 10 caracteres requis)"}).encode("utf-8"))
+            handler.wfile.write(json.dumps({"error": error}).encode("utf-8"))
             return True
         WALLET["balance_minutes"] += mins
         WALLET["history"].insert(0, {"timestamp": "A l'instant", "type": "Deblocage Valide", "amount": mins, "reason": reason, "approved_by": "Validation Responsable"})

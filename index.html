@@ -1,89 +1,131 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="fr">
 <head>
-    <meta charset="UTF-8">
-    <title>TimeBank Exchange — Contrat Social de Temps d'Écran</title>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>TimeBank · Portefeuille de temps</title>
     <style>
-        :root { --bg-primary: #090e18; --bg-card: #121a2a; --border: #222f46; --accent: #0284c7; --text-main: #f8fafc; --text-muted: #94a3b8; }
-        * { box-sizing: border-box; margin: 0; padding: 0; }
-        body { font-family: 'Plus Jakarta Sans', sans-serif; background: var(--bg-primary); color: var(--text-main); padding: 24px; }
-        header { border-bottom: 1px solid var(--border); padding-bottom: 16px; margin-bottom: 24px; }
-        h1 { font-size: 20px; font-weight: 800; }
-        .grid { display: grid; grid-template-columns: 0.9fr 1.1fr; gap: 24px; }
-        .card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 14px; padding: 20px; }
-        .time-badge { font-size: 42px; font-weight: 900; font-family: 'JetBrains Mono', monospace; color: #38bdf8; margin: 12px 0; }
-        input, textarea { width: 100%; padding: 12px; background: #0c1322; border: 1px solid var(--border); border-radius: 8px; color: white; margin-bottom: 12px; font-family: inherit; }
-        .btn { background: var(--accent); color: white; border: none; padding: 12px; width: 100%; border-radius: 8px; font-weight: 700; cursor: pointer; }
-        .hist-item { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,0.06); font-size: 13px; }
+        :root { color-scheme: dark; --page: #181724; --card: #242336; --border: #45415b; --text: #f6f3ff; --muted: #c2bcd7; --accent: #d0b9ff; }
+        * { box-sizing: border-box; }
+        body { max-width: 68rem; margin: auto; padding: clamp(1rem, 4vw, 3rem); background: var(--page); color: var(--text); font: 1rem/1.55 system-ui, sans-serif; }
+        h1, h2, h3, p { margin: 0; }
+        h1 { font-size: clamp(2rem, 6vw, 3.5rem); letter-spacing: -.05em; line-height: 1.1; }
+        h2 { font-size: 1.125rem; }
+        h3, label { font-size: .95rem; }
+        header p, .history-meta, [role=status] { color: var(--muted); }
+        header p { margin-top: .5rem; }
+        main { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); align-items: start; gap: 1rem; margin-top: 1.5rem; }
+        section { min-width: 0; background: var(--card); border: 1px solid var(--border); border-radius: 1rem; padding: clamp(1rem, 3vw, 1.5rem); }
+        output { display: block; margin: .25rem 0 1.25rem; color: var(--accent); font-size: 2rem; font-weight: 750; font-variant-numeric: tabular-nums; }
+        form { display: grid; gap: .5rem; }
+        input, textarea, button { min-height: 44px; border: 1px solid var(--border); border-radius: .55rem; padding: .55rem .7rem; font: inherit; }
+        input, textarea { color: inherit; background: var(--page); }
+        textarea { resize: vertical; }
+        button { justify-self: start; background: var(--accent); color: #231637; cursor: pointer; font-weight: 700; }
+        :where(button, input, textarea):focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+        #histList { margin-top: .5rem; }
+        .hist-item { display: flex; justify-content: space-between; gap: .75rem; padding-block: .625rem; border-bottom: 1px solid var(--border); overflow-wrap: anywhere; }
+        .history-meta { font-size: .8125rem; }
+        .history-amount { flex-shrink: 0; font-variant-numeric: tabular-nums; }
+        @media (max-width: 680px) { main { grid-template-columns: minmax(0, 1fr); } }
     </style>
 </head>
 <body>
     <header>
         <h1>TimeBank Exchange</h1>
-        <p style="font-size: 13px; color: var(--text-muted);">Gestionnaire Social de Temps d'Écran avec Déblocage par Justification Vérifiée</p>
+        <p>Portefeuille de démonstration pour suivre les crédits et les dépenses de temps.</p>
     </header>
-
-    <div class="grid">
-        <div class="card">
-            <h2 style="font-size: 15px; color: var(--text-muted);">Solde Temps Disponible</h2>
-            <div class="time-badge" id="balanceDisplay">-- min</div>
-            <p style="font-size: 12px; color: #10b981; margin-bottom: 20px;">✓ Statut Téléphone : Verrouillage actif</p>
-
-            <h3 style="font-size: 14px; margin-bottom: 8px;">Demander du Temps Supplémentaire</h3>
-            <label style="font-size: 12px; color: var(--text-muted);">Minutes demandées</label>
-            <input type="number" id="reqMins" value="20" min="5" max="60">
-
-            <label style="font-size: 12px; color: var(--text-muted);">Bonne raison / Justification obligatoire</label>
-            <textarea id="reqReason" rows="3" placeholder="Ex: Recherche stage / documentation pour projet d'études..."></textarea>
-            <button class="btn" onclick="requestTime()">Soumettre pour Validation</button>
-        </div>
-
-        <div class="card">
-            <h2 style="font-size: 16px; margin-bottom: 12px;">Journal des Échanges & Justifications</h2>
-            <div id="histList"></div>
-        </div>
-    </div>
-
+    <main>
+        <section aria-labelledby="balance-title">
+            <h2 id="balance-title">Solde disponible</h2>
+            <output id="balanceDisplay">— min</output>
+            <form id="requestForm">
+                <h3>Demander du temps supplémentaire</h3>
+                <label for="reqMins">Minutes demandées (5 à 60)</label>
+                <input type="number" id="reqMins" value="20" min="5" max="60" required>
+                <label for="reqReason">Justification (10 caractères minimum)</label>
+                <textarea id="reqReason" rows="3" minlength="10" required></textarea>
+                <button type="submit" id="requestButton" disabled>Envoyer la demande</button>
+                <p id="requestStatus" role="status"></p>
+            </form>
+        </section>
+        <section aria-labelledby="history-title">
+            <h2 id="history-title">Journal des échanges</h2>
+            <div id="histList"><p>Chargement du journal…</p></div>
+        </section>
+    </main>
     <script>
-        async function loadWallet() {
-            const res = await fetch('/api/wallet');
-            const d = await res.json();
-            document.getElementById('balanceDisplay').innerText = d.balance_minutes + ' min';
-            const hl = document.getElementById('histList');
-            hl.innerHTML = '';
-            d.history.forEach(h => {
+        const get = id => document.getElementById(id);
+
+        function renderWallet(wallet) {
+            get('balanceDisplay').textContent = wallet.balance_minutes + ' min';
+            const rows = wallet.history.map(entry => {
                 const row = document.createElement('div');
                 row.className = 'hist-item';
-                const sign = h.amount > 0 ? '+' : '';
-                row.innerHTML = `
-                    <div>
-                        <div style="font-weight: 700;">${h.reason}</div>
-                        <div style="font-size: 11px; color: #94a3b8;">${h.timestamp} • Validé par ${h.approved_by || 'Système'}</div>
-                    </div>
-                    <div style="font-weight: 800; font-family: 'JetBrains Mono', monospace; color: ${h.amount > 0 ? '#10b981' : '#ef4444'};">
-                        ${sign}${h.amount} min
-                    </div>
-                `;
-                hl.appendChild(row);
+                const info = document.createElement('div');
+                const reason = document.createElement('strong');
+                reason.textContent = entry.reason;
+                const meta = document.createElement('p');
+                meta.className = 'history-meta';
+                meta.textContent = [entry.timestamp, entry.approved_by].filter(Boolean).join(' · ');
+                const amount = document.createElement('strong');
+                amount.className = 'history-amount';
+                amount.textContent = (entry.amount > 0 ? '+' : '') + entry.amount + ' min';
+                info.append(reason, meta);
+                row.append(info, amount);
+                return row;
             });
+            if (rows.length) get('histList').replaceChildren(...rows);
+            else get('histList').textContent = 'Aucun échange enregistré.';
         }
 
-        async function requestTime() {
-            const minutes = document.getElementById('reqMins').value;
-            const reason = document.getElementById('reqReason').value;
-            const res = await fetch('/api/request_time', {
-                method: 'POST',
-                headers: {'Content-Type': 'application/json'},
-                body: JSON.stringify({minutes, reason})
-            });
-            const d = await res.json();
-            if (d.error) alert(d.error);
-            else {
-                document.getElementById('reqReason').value = '';
-                loadWallet();
+        async function loadWallet() {
+            try {
+                const response = await fetch('/api/wallet');
+                if (!response.ok) throw new Error('Journal indisponible');
+                renderWallet(await response.json());
+            } catch {
+                get('histList').textContent = 'Le journal est indisponible. Actualisez la page pour réessayer.';
+            } finally {
+                get('requestButton').disabled = false;
             }
         }
+
+        async function requestTime(event) {
+            event.preventDefault();
+            const minutes = Number(get('reqMins').value);
+            const reason = get('reqReason').value.trim();
+            const status = get('requestStatus');
+            const button = get('requestButton');
+
+            if (!Number.isInteger(minutes) || minutes < 5 || minutes > 60 || reason.length < 10) {
+                status.textContent = 'Saisissez entre 5 et 60 minutes et une justification de 10 caractères minimum.';
+                return;
+            }
+            button.disabled = true;
+            status.textContent = 'Envoi de la demande…';
+            try {
+                const response = await fetch('/api/request_time', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ minutes, reason }),
+                });
+                const data = await response.json();
+                if (!response.ok || !data.wallet) {
+                    status.textContent = data.error || 'La demande a été refusée.';
+                    return;
+                }
+                renderWallet(data.wallet);
+                get('reqReason').value = '';
+                status.textContent = 'Solde mis à jour.';
+            } catch {
+                status.textContent = 'La demande n’a pas abouti. Réessayez dans un instant.';
+            } finally {
+                button.disabled = false;
+            }
+        }
+
+        get('requestForm').addEventListener('submit', requestTime);
         window.onload = loadWallet;
     </script>
 </body>
