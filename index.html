@@ -6,7 +6,7 @@
     <title>TimeBank · Portefeuille de temps</title>
   <meta name="description" content="TimeBank · Portefeuille de temps — Application interactive et démonstration en ligne.">
     <style>
-        :root { color-scheme: dark; --page: #181724; --card: #242336; --border: #45415b; --text: #f6f3ff; --muted: #c2bcd7; --accent: #d0b9ff; }
+        :root { color-scheme: light; --page: #efeadd; --card: #fffaf0; --border: #a49d8e; --text: #212723; --muted: #514e45; --accent: #315e79; }
         * { box-sizing: border-box; }
         body { max-width: 68rem; margin: auto; padding: clamp(1rem, 4vw, 3rem); background: var(--page); color: var(--text); font: 1rem/1.55 system-ui, sans-serif; }
         h1, h2, h3, p { margin: 0; }
@@ -22,13 +22,14 @@
         input, textarea, button { min-height: 44px; border: 1px solid var(--border); border-radius: .55rem; padding: .55rem .7rem; font: inherit; }
         input, textarea { color: inherit; background: var(--page); }
         textarea { resize: vertical; }
-        button { justify-self: start; background: var(--accent); color: #231637; cursor: pointer; font-weight: 700; }
+        button { justify-self: start; background: var(--accent); color: #fffaf0; cursor: pointer; font-weight: 700; }
         :where(button, input, textarea):focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
         #histList { margin-top: .5rem; }
         .hist-item { display: flex; justify-content: space-between; gap: .75rem; padding-block: .625rem; border-bottom: 1px solid var(--border); overflow-wrap: anywhere; }
         .history-meta { font-size: .8125rem; }
         .history-amount { flex-shrink: 0; font-variant-numeric: tabular-nums; }
         @media (max-width: 680px) { main { grid-template-columns: minmax(0, 1fr); } }
+    h1, h2 { font-family: Georgia, serif; }
     </style>
 </head>
 <body>
